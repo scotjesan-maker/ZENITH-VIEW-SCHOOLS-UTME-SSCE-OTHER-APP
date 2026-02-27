@@ -1,0 +1,1062 @@
+Complete the below
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Zenith View Schools - JAMB Prep</title>
+   <script src="https://cdn.tailwindcss.com"></script>
+   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+   <style>
+       body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: white; min-height: 100vh; }
+       .glass { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 16px; }
+       .btn-primary { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #1e3a8a; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+       .btn-primary:hover { transform: scale(1.05); }
+       .option-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 16px; margin: 8px 0; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+       .option-card:hover { background: rgba(255,255,255,0.1); border-color: #fbbf24; transform: translateX(5px); }
+       .option-card.selected { background: #3b82f6; border-color: #3b82f6; }
+       .option-card.correct { background: #10b981; border-color: #10b981; }
+       .option-card.wrong { background: #ef4444; border-color: #ef4444; }
+       .timer-box { background: rgba(239, 68, 68, 0.2); border: 2px solid #ef4444; padding: 12px 24px; border-radius: 8px; font-size: 24px; font-weight: bold; font-family: monospace; }
+       .subject-card { background: linear-gradient(135deg, rgba(30, 58, 138, 0.6), rgba(30, 41, 59, 0.8)); border: 1px solid rgba(251, 191, 36, 0.2); padding: 24px; border-radius: 12px; cursor: pointer; transition: all 0.3s; }
+       .subject-card:hover { transform: translateY(-5px); border-color: #fbbf24; box-shadow: 0 10px 30px rgba(251, 191, 36, 0.2); }
+       .hidden { display: none !important; }
+       .progress-bar { background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden; }
+       .progress-fill { background: linear-gradient(90deg, #fbbf24, #f59e0b); height: 100%; transition: width 0.3s; }
+       .payment-box { background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.1)); border: 2px solid #fbbf24; border-radius: 12px; padding: 20px; margin: 20px 0; }
+       .free-badge { background: #10b981; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+       .paid-badge { background: #fbbf24; color: #1e3a8a; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+       .code-input { font-family: monospace; letter-spacing: 4px; text-transform: uppercase; }
+       @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+       .pulse { animation: pulse 2s infinite; }
+       .review-item { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+       .review-correct { border-left: 4px solid #10b981; }
+       .review-wrong { border-left: 4px solid #ef4444; }
+   </style>
+</head>
+<body class="p-4">
+   <button onclick="showAdminLogin()" class="fixed top-4 right-4 z-50 w-10 h-10 bg-red-600 rounded-full opacity-20 hover:opacity-100 transition-opacity" title="Admin"></button>
+
+   <!-- Admin Login -->
+   <div id="admin-login" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+       <div class="glass p-6 max-w-md w-full">
+           <h3 class="text-xl font-bold mb-4"><i class="fas fa-shield-alt mr-2"></i>Admin Access</h3>
+           <input type="password" id="admin-pass" placeholder="Password" class="w-full p-3 mb-4 bg-gray-800 rounded border text-white">
+           <div class="flex gap-2">
+               <button onclick="checkAdmin()" class="btn-primary flex-1">Access</button>
+               <button onclick="closeAdminLogin()" class="px-4 py-2 bg-gray-700 rounded text-white">Cancel</button>
+           </div>
+       </div>
+   </div>
+
+   <!-- Payment/Activation Modal -->
+   <div id="payment-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+       <div class="glass p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+           <h3 class="text-2xl font-bold mb-4 text-amber-400"><i class="fas fa-crown mr-2"></i>Activate Full Access</h3>
+           
+           <div class="payment-box mb-4">
+               <h4 class="font-bold mb-2"><i class="fas fa-university mr-2"></i>Bank Transfer Details</h4>
+               <p class="text-sm mb-2">Make payment to:</p>
+               <div class="bg-gray-800/50 p-3 rounded mb-2">
+                   <p><strong>Bank:</strong> UBA (United Bank for Africa)</p>
+                   <p><strong>Account Name:</strong> Prince Oden</p>
+                   <p><strong>Account Number:</strong> 2015847052</p>
+               </div>
+               <p class="text-xs text-gray-400">Amount: ₦2,000 for 3 months full access</p>
+           </div>
+
+           <div class="mb-4">
+               <h4 class="font-bold mb-2"><i class="fas fa-key mr-2"></i>Enter Access Code</h4>
+               <p class="text-sm text-gray-400 mb-2">If you have paid, enter the code sent to you:</p>
+               <input type="text" id="access-code" placeholder="XXXX-XXXX-XXXX" class="w-full p-3 bg-gray-800 rounded border code-input text-center text-xl text-white">
+               <button onclick="verifyAccessCode()" class="w-full btn-primary mt-3">Verify & Activate</button>
+           </div>
+
+           <div class="border-t border-gray-700 pt-4">
+               <h4 class="font-bold mb-2 text-green-400"><i class="fas fa-gift mr-2"></i>Free Access</h4>
+               <p class="text-sm text-gray-400 mb-2">Try 10 random questions without payment</p>
+               <button onclick="startFreeMode()" class="w-full py-2 bg-green-600 hover:bg-green-700 rounded-lg font-bold">Continue with Free Mode (10 Questions)</button>
+           </div>
+
+           <button onclick="closePaymentModal()" class="w-full mt-4 py-2 bg-gray-700 rounded-lg">Cancel</button>
+       </div>
+   </div>
+
+   <header class="glass p-4 mb-6 flex justify-between items-center">
+       <div class="flex items-center gap-3">
+           <div class="w-12 h-12 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full flex items-center justify-center">
+               <i class="fas fa-graduation-cap text-2xl text-blue-900"></i>
+           </div>
+           <div>
+               <h1 class="font-bold text-lg">Zenith View Schools</h1>
+               <p class="text-xs text-amber-400">JAMB & WAEC Prep</p>
+           </div>
+       </div>
+       <div id="user-info" class="hidden flex items-center gap-3">
+           <span id="access-badge" class="free-badge">FREE</span>
+           <span id="user-name" class="text-sm"></span>
+           <button onclick="logout()" class="text-gray-400 hover:text-white"><i class="fas fa-sign-out-alt"></i></button>
+       </div>
+   </header>
+
+   <main class="max-w-6xl mx-auto">
+       <!-- AUTH VIEW -->
+       <div id="auth-view" class="max-w-md mx-auto">
+           <div class="glass p-8">
+               <div class="text-center mb-6">
+                   <i class="fas fa-graduation-cap text-6xl text-amber-400 mb-4"></i>
+                   <h2 class="text-2xl font-bold">Student Access</h2>
+                   <p class="text-gray-400 text-sm mt-2">JAMB & WAEC Preparation</p>
+               </div>
+               <div class="flex mb-4 bg-gray-800 rounded-lg p-1">
+                   <button onclick="switchTab('register')" id="tab-reg" class="flex-1 py-2 rounded-md bg-blue-600">Register</button>
+                   <button onclick="switchTab('login')" id="tab-log" class="flex-1 py-2 rounded-md">Login</button>
+               </div>
+               <div id="reg-form">
+                   <input type="text" id="r-name" placeholder="Full Name" class="w-full p-3 mb-3 bg-gray-800/50 rounded border text-white">
+                   <input type="email" id="r-email" placeholder="Email" class="w-full p-3 mb-3 bg-gray-800/50 rounded border text-white">
+                   <input type="password" id="r-pass" placeholder="Create Password" class="w-full p-3 mb-4 bg-gray-800/50 rounded border text-white">
+                   <button onclick="register()" class="w-full btn-primary">Create Account</button>
+               </div>
+               <div id="log-form" class="hidden">
+                   <input type="email" id="l-email" placeholder="Email" class="w-full p-3 mb-3 bg-gray-800/50 rounded border text-white">
+                   <input type="password" id="l-pass" placeholder="Password" class="w-full p-3 mb-4 bg-gray-800/50 rounded border text-white">
+                   <button onclick="login()" class="w-full btn-primary">Login</button>
+               </div>
+           </div>
+       </div>
+
+       <!-- DASHBOARD -->
+       <div id="dash-view" class="hidden">
+           <div class="glass p-6 mb-6">
+               <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                   <div>
+                       <h2 class="text-2xl font-bold">Welcome, <span id="d-name"></span>!</h2>
+                       <p class="text-gray-400 text-sm" id="access-status">Free Mode: 10 questions per subject</p>
+                   </div>
+                   <div class="flex gap-2">
+                       <button onclick="showPaymentModal()" id="upgrade-btn" class="btn-primary pulse"><i class="fas fa-crown mr-2"></i>Upgrade to Full</button>
+                       <button onclick="showSubjects()" class="px-6 py-2 bg-blue-600 rounded-lg"><i class="fas fa-play mr-2"></i>Start Exam</button>
+                   </div>
+               </div>
+           </div>
+
+           <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+               <div class="glass p-4 text-center">
+                   <div id="s-exams" class="text-3xl font-bold text-amber-400">0</div>
+                   <div class="text-xs text-gray-400">Exams Taken</div>
+               </div>
+               <div class="glass p-4 text-center">
+                   <div id="s-avg" class="text-3xl font-bold text-green-400">0%</div>
+                   <div class="text-xs text-gray-400">Average Score</div>
+               </div>
+               <div class="glass p-4 text-center">
+                   <div id="s-qs" class="text-3xl font-bold text-blue-400">0</div>
+                   <div class="text-xs text-gray-400">Questions</div>
+               </div>
+               <div class="glass p-4 text-center">
+                   <div id="expiry-date" class="text-lg font-bold text-purple-400">--</div>
+                   <div class="text-xs text-gray-400">Access Expires</div>
+               </div>
+           </div>
+       </div>
+
+       <!-- SUBJECT SELECTION -->
+       <div id="sub-view" class="hidden">
+           <h2 class="text-2xl font-bold text-center mb-2">Select Subject</h2>
+           <p class="text-center text-gray-400 mb-6" id="sub-instruction">Free Mode: 10 random questions • Time: 15 minutes</p>
+           
+           <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="sub-grid"></div>
+           <button onclick="showDash()" class="mt-6 px-6 py-2 bg-gray-700 rounded-lg">Back</button>
+       </div>
+
+       <!-- EXAM VIEW -->
+       <div id="exam-view" class="hidden">
+           <div class="glass p-4 mb-4 flex justify-between items-center sticky top-0 z-10">
+               <div class="flex items-center gap-4">
+                   <div id="timer-box" class="timer-box">15:00</div>
+                   <div>
+                       <div class="text-sm text-gray-400">Time Left</div>
+                       <div id="sub-name" class="text-amber-400 font-bold"></div>
+                   </div>
+               </div>
+               <div class="text-2xl font-bold"><span id="q-curr">1</span>/<span id="q-total">10</span></div>
+           </div>
+           <div class="progress-bar mb-6">
+               <div id="progress" class="progress-fill" style="width: 10%"></div>
+           </div>
+           <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+               <div class="lg:col-span-3">
+                   <div class="glass p-6 min-h-[400px]">
+                       <div class="flex items-center gap-2 mb-4">
+                           <span id="q-topic" class="px-3 py-1 bg-blue-600 rounded-full text-xs">Topic</span>
+                           <span id="q-type" class="px-3 py-1 bg-purple-600 rounded-full text-xs">JAMB</span>
+                       </div>
+                       <h3 id="q-text" class="text-xl mb-6 font-semibold leading-relaxed"></h3>
+                       <div id="options" class="space-y-3"></div>
+                       <div class="flex justify-between mt-8">
+                           <button id="btn-prev" onclick="prevQ()" class="px-6 py-2 bg-gray-700 rounded-lg disabled:opacity-50" disabled>Previous</button>
+                           <button id="btn-next" onclick="nextQ()" class="btn-primary">Next</button>
+                       </div>
+                   </div>
+               </div>
+               <div class="lg:col-span-1">
+                   <div class="glass p-4 sticky top-24">
+                       <h4 class="font-bold mb-3 text-sm">Question Navigator</h4>
+                       <div id="nav-grid" class="grid grid-cols-5 gap-2"></div>
+                       <button onclick="submitExam()" class="w-full mt-4 bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg font-bold">Submit Exam</button>
+                       <div id="exam-info" class="mt-4 text-xs text-gray-400 text-center"></div>
+                   </div>
+               </div>
+           </div>
+       </div>
+
+       <!-- RESULTS VIEW -->
+       <div id="res-view" class="hidden">
+           <div class="glass p-8 text-center max-w-2xl mx-auto">
+               <i class="fas fa-trophy text-6xl text-amber-400 mb-4"></i>
+               <h2 class="text-3xl font-bold mb-2">Exam Complete!</h2>
+               <p id="res-sub" class="text-xl text-gray-400 mb-6"></p>
+               <div class="grid grid-cols-3 gap-4 mb-6">
+                   <div class="bg-gray-800/50 p-4 rounded-lg">
+                       <div class="text-3xl font-bold text-amber-400" id="res-score">0</div>
+                       <div class="text-xs text-gray-400">Score %</div>
+                   </div>
+                   <div class="bg-gray-800/50 p-4 rounded-lg">
+                       <div class="text-3xl font-bold text-green-400" id="res-correct">0</div>
+                       <div class="text-xs text-gray-400">Correct</div>
+                   </div>
+                   <div class="bg-gray-800/50 p-4 rounded-lg">
+                       <div class="text-3xl font-bold text-blue-400" id="res-time">0m</div>
+                       <div class="text-xs text-gray-400">Time Used</div>
+                   </div>
+               </div>
+               <div class="flex justify-center gap-4 mb-6">
+                   <button onclick="reviewExam()" class="px-6 py-2 bg-blue-600 rounded-lg">Review</button>
+                   <button onclick="showDash()" class="btn-primary">Dashboard</button>
+               </div>
+               <div id="review-sec" class="hidden text-left max-h-[400px] overflow-y-auto"></div>
+           </div>
+       </div>
+
+       <!-- ADMIN VIEW -->
+       <div id="admin-view" class="hidden">
+           <div class="glass p-6">
+               <div class="flex justify-between items-center mb-4">
+                   <h2 class="text-2xl font-bold"><i class="fas fa-shield-alt text-red-400 mr-2"></i>Admin Panel</h2>
+                   <button onclick="closeAdmin()" class="text-gray-400 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+               </div>
+               
+               <div class="grid grid-cols-4 gap-4 mb-6">
+                   <div class="bg-gray-800/50 p-4 rounded-lg text-center">
+                       <div id="admin-users" class="text-2xl font-bold text-blue-400">0</div>
+                       <div class="text-xs text-gray-400">Total Users</div>
+                   </div>
+                   <div class="bg-gray-800/50 p-4 rounded-lg text-center">
+                       <div id="admin-paid" class="text-2xl font-bold text-green-400">0</div>
+                       <div class="text-xs text-gray-400">Paid Users</div>
+                   </div>
+                   <div class="bg-gray-800/50 p-4 rounded-lg text-center">
+                       <div id="admin-free" class="text-2xl font-bold text-yellow-400">0</div>
+                       <div class="text-xs text-gray-400">Free Users</div>
+                   </div>
+                   <div class="bg-gray-800/50 p-4 rounded-lg text-center">
+                       <div id="admin-revenue" class="text-2xl font-bold text-amber-400">₦0</div>
+                       <div class="text-xs text-gray-400">Est. Revenue</div>
+                   </div>
+               </div>
+
+               <div class="mb-4">
+                   <h3 class="font-bold mb-2">Generate Access Code</h3>
+                   <div class="flex gap-2">
+                       <button onclick="generateCode(30)" class="px-4 py-2 bg-green-600 rounded">30 Days</button>
+                       <button onclick="generateCode(90)" class="px-4 py-2 bg-blue-600 rounded">90 Days (3 Months)</button>
+                   </div>
+                   <div id="generated-code" class="mt-2 p-3 bg-gray-800 rounded font-mono text-center text-xl text-amber-400"></div>
+               </div>
+
+               <div class="overflow-x-auto">
+                   <table class="w-full text-sm">
+                       <thead>
+                           <tr class="border-b border-gray-700">
+                               <th class="p-2 text-left">Name</th>
+                               <th class="p-2 text-left">Email</th>
+                               <th class="p-2 text-left">Status</th>
+                               <th class="p-2 text-left">Expiry</th>
+                               <th class="p-2 text-left">Exams</th>
+                               <th class="p-2 text-left">Score</th>
+                           </tr>
+                       </thead>
+                       <tbody id="admin-tbody"></tbody>
+                   </table>
+               </div>
+           </div>
+       </div>
+   </main>
+
+   <script>
+       // Question Database - 20 sample questions per subject (300 generated dynamically)
+       const questionDB = {
+           english: [
+               {q: "Choose the word nearest in meaning to BENEVOLENT: The benevolent old man donated the school building to the community.", options: ["Wicked", "Kind-hearted", "Cruel", "Selfish"], a: 1, topic: "Lexis"},
+               {q: "Select the word opposite in meaning to VANITY: His humility is in stark contrast to his brother's vanity.", options: ["Pride", "Modesty", "Arrogance", "Ego"], a: 1, topic: "Antonyms"},
+               {q: "Choose the appropriate word to fill the gap: The _______ of the concert was overwhelming.", options: ["Attendance", "Attendants", "Attending", "Attendant"], a: 0, topic: "Word Formation"},
+               {q: "Identify the figurative expression: 'The wind whispered through the trees.'", options: ["Personification", "Simile", "Metaphor", "Hyperbole"], a: 0, topic: "Literary Terms"},
+               {q: "Select the correctly punctuated sentence:", options: ["Its a beautiful day.", "It's a beautiful day.", "Its' a beautiful day.", "It,s a beautiful day."], a: 1, topic: "Punctuation"},
+               {q: "The phrase 'burning the midnight oil' means:", options: ["Wasting fuel", "Studying late at night", "Cooking at midnight", "Setting fire"], a: 1, topic: "Idioms"},
+               {q: "Choose the correct spelling:", options: ["Accomodate", "Accommodate", "Acommodate", "Acomodate"], a: 1, topic: "Spelling"},
+               {q: "Select the option that best completes the sentence: Neither the teachers nor the principal ___ present at the meeting.", options: ["were", "was", "are", "have been"], a: 1, topic: "Grammar"},
+               {q: "The expression 'to kick the bucket' is an example of:", options: ["Euphemism", "Metaphor", "Simile", "Oxymoron"], a: 0, topic: "Figurative Language"},
+               {q: "Choose the word that best completes the analogy: Book is to Reading as Fork is to _____.", options: ["Cooking", "Eating", "Kitchen", "Food"], a: 1, topic: "Analogy"},
+               {q: "Identify the error in: 'The data is ready for collection.'", options: ["data", "is", "ready", "No error"], a: 3, topic: "Grammar"},
+               {q: "The rhetorical question is one that:", options: ["Requires no answer", "Has obvious answer", "Is asked for effect", "All of the above"], a: 3, topic: "Literary Terms"},
+               {q: "Choose the correct stress pattern for 'ECONOMY':", options: ["e-CON-o-my", "E-con-O-my", "e-con-o-MY", "E-con-o-my"], a: 0, topic: "Phonetics"},
+               {q: "Select the appropriate register for a formal letter.", options: ["Slang", "Colloquial", "Formal", "Informal"], a: 2, topic: "Register"},
+               {q: "The emphatic stress in 'John BOUGHT the book' is on:", options: ["John", "Bought", "The", "Book"], a: 1, topic: "Phonetics"},
+               {q: "Choose the nearest in meaning to OSTENTATIOUS: His ostentatious lifestyle annoyed his neighbors.", options: ["Simple", "Showy", "Modest", "Quiet"], a: 1, topic: "Lexis"},
+               {q: "Select the word opposite in meaning to TRANSPARENT: The government's actions were anything but transparent.", options: ["Clear", "Opaque", "Obvious", "Visible"], a: 1, topic: "Antonyms"},
+               {q: "Fill in the gap: The boy was accused _____ stealing the bicycle.", options: ["for", "of", "with", "about"], a: 1, topic: "Prepositions"},
+               {q: "Identify the part of speech of the underlined word: He spoke QUICKLY.", options: ["Noun", "Verb", "Adjective", "Adverb"], a: 3, topic: "Parts of Speech"},
+               {q: "Choose the correct sentence:", options: ["Between you and I", "Between you and me", "Between we and you", "Between us and you"], a: 1, topic: "Grammar"}
+           ],
+           mathematics: [
+               {q: "If log₁₀2 = 0.3010 and log₁₀3 = 0.4771, evaluate log₁₀12.", options: ["1.0791", "1.0792", "1.0793", "1.0794"], a: 0, topic: "Logarithms"},
+               {q: "Simplify: (2√3 + √2)(2√3 - √2)", options: ["10", "11", "12", "14"], a: 0, topic: "Surds"},
+               {q: "Find the derivative of y = 3x² + 4x - 5 with respect to x.", options: ["6x + 4", "3x + 4", "6x - 4", "3x² + 4"], a: 0, topic: "Calculus"},
+               {q: "Evaluate: ∫(2x + 3)dx", options: ["x² + 3x + c", "2x² + 3x + c", "x² + 3 + c", "2x + 3 + c"], a: 0, topic: "Integration"},
+               {q: "Solve for x: 2^(2x) - 5(2^x) + 4 = 0", options: ["0 and 2", "1 and 2", "0 and 1", "2 and 4"], a: 0, topic: "Equations"},
+               {q: "If sin θ = 3/5 and θ is acute, find tan θ.", options: ["3/4", "4/3", "3/5", "5/3"], a: 0, topic: "Trigonometry"},
+               {q: "The sum of the interior angles of a hexagon is:", options: ["720°", "540°", "360°", "180°"], a: 0, topic: "Geometry"},
+               {q: "Find the mean of: 2, 4, 6, 8, 10", options: ["6", "5", "7", "8"], a: 0, topic: "Statistics"},
+               {q: "A die is thrown once. Probability of prime number:", options: ["1/2", "1/3", "2/3", "5/6"], a: 0, topic: "Probability"},
+               {q: "If U = {1,2,3,4,5}, A = {2,4}, find A'.", options: ["{1,3,5}", "{1,2,3}", "{3,5}", "{1,3,4,5}"], a: 0, topic: "Sets"},
+               {q: "The gradient of the curve y = x² at point (2,4) is:", options: ["2", "4", "1", "0"], a: 1, topic: "Calculus"},
+               {q: "Solve: 3x - 7 > 5x - 15", options: ["x < 4", "x > 4", "x < -4", "x > -4"], a: 0, topic: "Inequalities"},
+               {q: "Find the median of: 3, 1, 4, 1, 5, 9, 2, 6", options: ["3.5", "3", "4", "2.5"], a: 0, topic: "Statistics"},
+               {q: "The nth term of AP: 2, 5, 8... is:", options: ["3n - 1", "3n + 1", "2n + 1", "n + 3"], a: 0, topic: "Sequences"},
+               {q: "If x varies directly as y and x=8 when y=4, find x when y=10.", options: ["20", "16", "12", "24"], a: 0, topic: "Variation"},
+               {q: "Simplify: (x² - y²)/(x - y)", options: ["x + y", "x - y", "x² + y²", "1"], a: 0, topic: "Algebra"},
+               {q: "Find the equation of line through (2,3) with gradient 2.", options: ["y = 2x - 1", "y = 2x + 1", "y = x + 2", "y = 2x - 7"], a: 0, topic: "Coordinate Geometry"},
+               {q: "Evaluate: 5! / 3!", options: ["20", "60", "120", "15"], a: 0, topic: "Permutations"},
+               {q: "The range of 4, 7, 8, 11, 13, 15 is:", options: ["11", "8", "15", "4"], a: 0, topic: "Statistics"},
+               {q: "If tan θ = 4/3, find sin θ.", options: ["4/5", "3/5", "3/4", "5/4"], a: 0, topic: "Trigonometry"}
+           ],
+           physics: [
+               {q: "The SI unit of electric charge is the:", options: ["Ampere", "Coulomb", "Volt", "Ohm"], a: 1, topic: "Electricity"},
+               {q: "A body with uniform acceleration covers 84m in 6s and 144m in 9s. Find initial velocity.", options: ["2 m/s", "4 m/s", "6 m/s", "8 m/s"], a: 1, topic: "Mechanics"},
+               {q: "Light bending around obstacles is called:", options: ["Reflection", "Refraction", "Diffraction", "Dispersion"], a: 2, topic: "Optics"},
+               {q: "Calculate work done: Force 10N, distance 5m.", options: ["50J", "2J", "15J", "25J"], a: 0, topic: "Work & Energy"},
+               {q: "Specific latent heat of fusion of ice is 336 J/g. Heat to melt 20g:", options: ["6720J", "3360J", "1680J", "672J"], a: 0, topic: "Thermal Physics"},
+               {q: "In SHM, acceleration is always:", options: ["Away from equilibrium", "Towards equilibrium", "Perpendicular", "Zero"], a: 1, topic: "SHM"},
+               {q: "Half-life is 4 days. Fraction after 12 days:", options: ["1/8", "1/4", "1/2", "3/4"], a: 0, topic: "Radioactivity"},
+               {q: "Which is NOT a vector quantity?", options: ["Force", "Velocity", "Mass", "Displacement"], a: 2, topic: "Vectors"},
+               {q: "Resistance 2Ω. Length doubled, radius halved. New resistance:", options: ["16Ω", "8Ω", "4Ω", "2Ω"], a: 0, topic: "Electricity"},
+               {q: "Sound waves are:", options: ["Transverse", "Longitudinal", "Electromagnetic", "Stationary"], a: 1, topic: "Waves"},
+               {q: "The unit of power is:", options: ["Joule", "Watt", "Newton", "Pascal"], a: 1, topic: "Units"},
+               {q: "Boyle's law states that:", options: ["P ∝ T", "P ∝ 1/V", "V ∝ T", "P ∝ V"], a: 1, topic: "Gas Laws"},
+               {q: "Critical angle is when:", options: ["Angle of refraction = 90°", "Angle of incidence = 90°", "Angle of reflection = 90°", "No refraction"], a: 0, topic: "Optics"},
+               {q: "Force on current-carrying conductor depends on:", options: ["Current only", "Length only", "Current, length, field strength", "Field only"], a: 2, topic: "Electromagnetism"},
+               {q: "Kinetic energy of gas molecules depends on:", options: ["Pressure only", "Volume only", "Temperature", "Mass only"], a: 2, topic: "Kinetic Theory"},
+               {q: "A body of mass 5kg moving at 10m/s has kinetic energy of:", options: ["250J", "500J", "125J", "50J"], a: 0, topic: "Energy"},
+               {q: "The principle of conservation of momentum applies when:", options: ["External forces act", "No external forces act", "Friction is present", "Collision is inelastic"], a: 1, topic: "Momentum"},
+               {q: "The efficiency of a machine is:", options: ["Work output/Work input", "Work input/Work output", "Velocity ratio/Mechanical advantage", "Mechanical advantage/Velocity ratio"], a: 0, topic: "Machines"},
+               {q: "Total internal reflection occurs when:", options: ["Light travels from rarer to denser medium", "Light travels from denser to rarer medium at critical angle", "Light is absorbed", "Light is scattered"], a: 1, topic: "Optics"},
+               {q: "The frequency of a wave is:", options: ["λ/T", "1/T", "v/λ", "All of the above"], a: 3, topic: "Waves"}
+           ],
+           chemistry: [
+               {q: "Electronic configuration of calcium (Z=20):", options: ["2,8,8,2", "2,8,10", "2,8,2,8", "2,2,8,8"], a: 0, topic: "Atomic Structure"},
+               {q: "Oxidation number of sulfur in H₂SO₄:", options: ["+4", "+6", "+2", "-2"], a: 1, topic: "Redox"},
+               {q: "Gas produced when dilute HCl reacts with zinc:", options: ["Oxygen", "Hydrogen", "Chlorine", "Nitrogen"], a: 1, topic: "Reactions"},
+               {q: "Separation based on boiling points:", options: ["Filtration", "Distillation", "Evaporation", "Chromatography"], a: 1, topic: "Separation"},
+               {q: "Molar mass of CaCO₃ (Ca=40, C=12, O=16):", options: ["100g/mol", "68g/mol", "52g/mol", "84g/mol"], a: 0, topic: "Stoichiometry"},
+               {q: "Element with highest electronegativity:", options: ["Fluorine", "Oxygen", "Chlorine", "Nitrogen"], a: 0, topic: "Periodic Table"},
+               {q: "Functional group in alkanols:", options: ["-COOH", "-OH", "-CHO", "-NH₂"], a: 1, topic: "Organic Chemistry"},
+               {q: "pH of 0.001M HCl solution:", options: ["3", "11", "2", "12"], a: 0, topic: "Acids & Bases"},
+               {q: "Catalysts work by:", options: ["Increasing temperature", "Lowering activation energy", "Increasing concentration", "Changing equilibrium"], a: 1, topic: "Kinetics"},
+               {q: "Bond in NaCl is:", options: ["Covalent", "Ionic", "Metallic", "Hydrogen"], a: 1, topic: "Bonding"},
+               {q: "Isotopes differ in number of:", options: ["Protons", "Electrons", "Neutrons", "Shells"], a: 2, topic: "Atomic Structure"},
+               {q: "The law of constant composition was proposed by:", options: ["Dalton", "Proust", "Lavoisier", "Avogadro"], a: 1, topic: "Laws"},
+               {q: "Anhydrous copper(II) sulfate is:", options: ["Blue", "White", "Green", "Red"], a: 1, topic: "Desiccants"},
+               {q: "Alkanes undergo:", options: ["Addition reactions", "Substitution reactions", "Polymerization", "Oxidation"], a: 1, topic: "Organic Chemistry"},
+               {q: "The pH scale ranges from:", options: ["0-10", "0-14", "1-10", "1-14"], a: 1, topic: "Acids & Bases"},
+               {q: "A solution with pH 7 is:", options: ["Acidic", "Basic", "Neutral", "Alkaline"], a: 2, topic: "Acids & Bases"},
+               {q: "The oxidation of ethanol produces:", options: ["Ethane", "Ethanoic acid", "Ethene", "Ethyne"], a: 1, topic: "Organic Chemistry"},
+               {q: "Which gas turns moist red litmus paper blue?", options: ["CO₂", "NH₃", "SO₂", "HCl"], a: 1, topic: "Gases"},
+               {q: "The main constituent of natural gas is:", options: ["Ethane", "Methane", "Propane", "Butane"], a: 1, topic: "Fuels"},
+               {q: "Rusting of iron requires:", options: ["Oxygen only", "Water only", "Oxygen and water", "Carbon dioxide"], a: 2, topic: "Corrosion"}
+           ],
+           biology: [
+               {q: "The powerhouse of the cell is:", options: ["Nucleus", "Mitochondrion", "Ribosome", "Golgi body"], a: 1, topic: "Cell Biology"},
+               {q: "Which is NOT a characteristic of living things?", options: ["Respiration", "Growth", "Decay", "Reproduction"], a: 2, topic: "Characteristics"},
+               {q: "Plants lose water vapor through leaves by:", options: ["Transpiration", "Respiration", "Photosynthesis", "Guttation"], a: 0, topic: "Plant Physiology"},
+               {q: "DNA replication occurs during:", options: ["Prophase", "Metaphase", "Interphase", "Anaphase"], a: 2, topic: "Genetics"},
+               {q: "Hormone for 'fight or flight' response:", options: ["Insulin", "Adrenaline", "Thyroxine", "Oestrogen"], a: 1, topic: "Endocrinology"},
+               {q: "Universal blood donor:", options: ["A", "B", "AB", "O"], a: 3, topic: "Circulation"},
+               {q: "Nitrogen-fixing bacteria in legumes:", options: ["E. coli", "Rhizobium", "Azotobacter", "Nitrosomonas"], a: 1, topic: "Ecology"},
+               {q: "Brain part for balance:", options: ["Cerebrum", "Cerebellum", "Medulla", "Hypothalamus"], a: 1, topic: "Nervous System"},
+               {q: "Which is a disaccharide?", options: ["Glucose", "Fructose", "Sucrose", "Starch"], a: 2, topic: "Biochemistry"},
+               {q: "Gas exchange in lungs occurs in:", options: ["Bronchi", "Trachea", "Alveoli", "Bronchioles"], a: 2, topic: "Respiration"},
+               {q: "The cell membrane is:", options: ["Permeable", "Impermeable", "Selectively permeable", "Rigid"], a: 2, topic: "Cell Biology"},
+               {q: "Photosynthesis occurs in:", options: ["Mitochondria", "Chloroplasts", "Ribosomes", "Nucleus"], a: 1, topic: "Photosynthesis"},
+               {q: "Mendel's first law is law of:", options: ["Segregation", "Independent assortment", "Dominance", "Unit characters"], a: 0, topic: "Genetics"},
+               {q: "The scrotum regulates:", options: ["Sperm production temperature", "Urine flow", "Blood pressure", "Hormone secretion"], a: 0, topic: "Reproduction"},
+               {q: "Decomposers are important because they:", options: ["Produce food", "Recycle nutrients", "Control pests", "Produce oxygen"], a: 1, topic: "Ecology"},
+               {q: "Ecology is the study of:", options: ["Only animals", "Only plants", "Organisms and their environment", "Only microorganisms"], a: 2, topic: "Ecology"},
+               {q: "The process by which organisms maintain stable internal environment is:", options: ["Adaptation", "Homeostasis", "Evolution", "Growth"], a: 1, topic: "Physiology"},
+               {q: "Which vitamin is synthesized by bacteria in the human intestine?", options: ["Vitamin A", "Vitamin C", "Vitamin K", "Vitamin D"], a: 2, topic: "Nutrition"},
+               {q: "The genetic material of a virus is:", options: ["Only DNA", "Only RNA", "DNA or RNA", "Protein"], a: 2, topic: "Microbiology"},
+               {q: "Pollination in flowering plants leads to:", options: ["Fertilization", "Germination", "Photosynthesis", "Transpiration"], a: 0, topic: "Reproduction"}
+           ],
+           economics: [
+               {q: "The basic economic problem is:", options: ["Inflation", "Scarcity", "Unemployment", "Poverty"], a: 1, topic: "Basic Concepts"},
+               {q: "If demand increases, supply constant, price:", options: ["Fall", "Rise", "Remain same", "Fluctuate"], a: 1, topic: "Demand & Supply"},
+               {q: "Which is NOT a factor of production?", options: ["Land", "Labour", "Money", "Capital"], a: 2, topic: "Factors"},
+               {q: "Value of money varies:", options: ["Directly with price level", "Inversely with price level", "Directly with supply", "Inversely with supply"], a: 1, topic: "Monetary Economics"},
+               {q: "GDP at factor cost = GDP at market prices minus:", options: ["Subsidies", "Indirect taxes plus subsidies", "Indirect taxes", "Subsidies minus taxes"], a: 1, topic: "National Income"},
+               {q: "Budget deficit occurs when:", options: ["Revenue exceeds expenditure", "Expenditure exceeds revenue", "Revenue equals expenditure", "Imports exceed exports"], a: 1, topic: "Public Finance"},
+               {q: "Central bank as lender of last resort means it:", options: ["Lends to government only", "Lends to commercial banks in distress", "Controls inflation", "Issues currency"], a: 1, topic: "Banking"},
+               {q: "Comparative advantage is based on:", options: ["Absolute cost differences", "Opportunity cost differences", "Total cost differences", "Marginal cost differences"], a: 1, topic: "International Trade"},
+               {q: "Price elasticity of demand = ", options: ["%ΔQ/%ΔP", "%ΔP/%ΔQ", "ΔQ/ΔP", "P/Q"], a: 0, topic: "Elasticity"},
+               {q: "Progressive tax system:", options: ["Rate decreases as income increases", "Rate increases as income increases", "Same rate for all", "Tax on consumption"], a: 1, topic: "Taxation"},
+               {q: "The law of diminishing returns applies to:", options: ["All factors variable", "One factor variable", "No factors variable", "Two factors variable"], a: 1, topic: "Production"},
+               {q: "Money serves as a:", options: ["Medium of exchange", "Store of value", "Unit of account", "All of the above"], a: 3, topic: "Money"},
+               {q: "A cartel is a form of:", options: ["Perfect competition", "Monopoly", "Oligopoly", "Monopolistic competition"], a: 2, topic: "Market Structures"},
+               {q: "The marginal propensity to consume is:", options: ["ΔC/ΔY", "ΔY/ΔC", "C/Y", "Y/C"], a: 0, topic: "Consumption"},
+               {q: "Devaluation aims to:", options: ["Reduce exports", "Increase imports", "Correct balance of payments deficit", "Increase currency value"], a: 2, topic: "International Trade"},
+               {q: "The equilibrium price is determined by:", options: ["Government", "Producers only", "Consumers only", "Interaction of demand and supply"], a: 3, topic: "Price Determination"},
+               {q: "Which policy reduces money supply?", options: ["Lowering bank rate", "Buying securities", "Raising cash reserve ratio", "Reducing taxation"], a: 2, topic: "Monetary Policy"},
+               {q: "Economic growth is measured by:", options: ["Increase in GDP", "Decrease in population", "Increase in unemployment", "Decrease in investment"], a: 0, topic: "Development"},
+               {q: "A country's balance of trade is the:", options: ["Total value of exports minus imports", "Total value of imports minus exports", "Total value of exports plus imports", "Value of services only"], a: 0, topic: "Trade"},
+               {q: "The liquidity ratio is calculated as:", options: ["Liquid assets/Total deposits", "Total deposits/Liquid assets", "Loans/Deposits", "Deposits/Loans"], a: 0, topic: "Banking"}
+           ],
+           government: [
+               {q: "Nigeria became a federation in:", options: ["1954", "1960", "1963", "1914"], a: 0, topic: "Constitution"},
+               {q: "Upper house of National Assembly:", options: ["House of Representatives", "Senate", "Council of State", "Federal Executive Council"], a: 1, topic: "Legislature"},
+               {q: "Feature of federalism:", options: ["Unitary constitution", "Division of powers", "Sovereign legislature", "Flexible constitution"], a: 1, topic: "Federalism"},
+               {q: "Primary function of judiciary:", options: ["Law making", "Law enforcement", "Law interpretation", "Law execution"], a: 2, topic: "Judiciary"},
+               {q: "Citizenship by birth acquired through:", options: ["Registration", "Naturalization", "Descent", "Honorary"], a: 2, topic: "Citizenship"},
+               {q: "Head of civil service:", options: ["Permanent Secretary", "Director General", "Head of Service", "Minister"], a: 2, topic: "Civil Service"},
+               {q: "Foreign policy implemented by:", options: ["President", "Ministry of Foreign Affairs", "National Assembly", "Armed Forces"], a: 1, topic: "Foreign Policy"},
+               {q: "Rule of law implies:", options: ["Supremacy of constitution", "Supremacy of president", "Supremacy of parliament", "Supremacy of military"], a: 0, topic: "Rule of Law"},
+               {q: "Local government reforms 1976 by:", options: ["Babangida", "Obasanjo", "Gowon", "Shagari"], a: 1, topic: "Local Government"},
+               {q: "Political party introduced 'Ethnic Arithmetic':", options: ["AG", "NPC", "NCNC", "NNDP"], a: 1, topic: "Political History"},
+               {q: "Sovereignty means:", options: ["Supreme power", "Limited power", "Shared power", "No power"], a: 0, topic: "Political Concepts"},
+               {q: "The Commonwealth is:", options: ["Political union", "Military alliance", "Association of former British colonies", "Economic bloc"], a: 2, topic: "International Organizations"},
+               {q: "Pressure groups influence government through:", options: ["Elections only", "Lobbying and propaganda", "Military force", "Judicial review"], a: 1, topic: "Pressure Groups"},
+               {q: "Delegated legislation is made by:", options: ["Parliament only", "Bodies other than parliament", "Courts only", "President only"], a: 1, topic: "Legislation"},
+               {q: "Public opinion is measured through:", options: ["Elections only", "Opinion polls", "Parliamentary debates", "All of the above"], a: 3, topic: "Public Opinion"},
+               {q: "The doctrine of separation of powers was propounded by:", options: ["Montesquieu", "Aristotle", "Plato", "Hobbes"], a: 0, topic: "Political Thought"},
+               {q: "An unwritten constitution is:", options: ["Rigid", "Flexible", "Written in one document", "Not changeable"], a: 1, topic: "Constitution"},
+               {q: "The highest court in Nigeria is the:", options: ["Court of Appeal", "Supreme Court", "Federal High Court", "Sharia Court"], a: 1, topic: "Judiciary"},
+               {q: "Universal Adult Suffrage means:", options: ["Only men can vote", "Only women can vote", "All qualified adults can vote", "Only educated people can vote"], a: 2, topic: "Electoral Systems"},
+               {q: "A totalitarian government is characterized by:", options: ["Multi-party system", "Dictatorship", "Democracy", "Federalism"], a: 1, topic: "Political Systems"}
+           ],
+           accounting: [
+               {q: "Excess of current assets over current liabilities:", options: ["Working capital", "Fixed capital", "Share capital", "Loan capital"], a: 0, topic: "Working Capital"},
+               {q: "Which is NOT a book of original entry?", options: ["Cash book", "Ledger", "Journal", "Sales day book"], a: 1, topic: "Books of Entry"},
+               {q: "Double entry for cash sales:", options: ["Debit cash, credit sales", "Debit sales, credit cash", "Debit debtor, credit sales", "Debit cash, credit debtor"], a: 0, topic: "Double Entry"},
+               {q: "Depreciation charged on:", options: ["Land", "Buildings", "Stock", "Debtors"], a: 1, topic: "Depreciation"},
+               {q: "Gross profit equals:", options: ["Sales - cost of sales", "Sales + cost of sales", "Net profit - expenses", "Sales - expenses"], a: 0, topic: "Trading Account"},
+               {q: "Trial balance checks:", options: ["Arithmetical accuracy", "Final accounts preparation", "Assets listing", "Liabilities listing"], a: 0, topic: "Trial Balance"},
+               {q: "Balance sheet shows:", options: ["Profitability", "Financial position", "Cash flow", "Income and expenditure"], a: 1, topic: "Balance Sheet"},
+               {q: "Bad debts written off by:", options: ["Debiting bad debt account", "Crediting bad debt account", "Debiting debtor's account", "Crediting provision"], a: 0, topic: "Bad Debts"},
+               {q: "Cost of goods sold:", options: ["Opening stock + purchases - closing stock", "Opening stock - purchases + closing stock", "Opening stock + closing stock - purchases", "Purchases - opening stock + closing stock"], a: 0, topic: "Cost of Sales"},
+               {q: "Suspense account records:", options: ["Errors temporarily", "Cash transactions", "Credit transactions", "Depreciation"], a: 0, topic: "Correction of Errors"},
+               {q: "The accounting equation is:", options: ["Assets = Capital + Liabilities", "Assets = Capital - Liabilities", "Capital = Assets + Liabilities", "Liabilities = Assets + Capital"], a: 0, topic: "Accounting Equation"},
+               {q: "A credit balance on a ledger account indicates:", options: ["Asset", "Expense", "Liability or revenue", "Drawings"], a: 2, topic: "Ledger"},
+               {q: "The reducing balance method of depreciation:", options: ["Same amount yearly", "Decreasing amount yearly", "Increasing amount yearly", "No depreciation"], a: 1, topic: "Depreciation"},
+               {q: "Partners' salaries are:", options: ["Appropriation of profit", "Expense in P&L", "Asset", "Liability"], a: 0, topic: "Partnership"},
+               {q: "Goodwill is:", options: ["Tangible asset", "Intangible asset", "Current asset", "Fictitious asset"], a: 1, topic: "Goodwill"},
+               {q: "The cash book is:", options: ["A ledger", "A book of original entry", "A journal", "A trial balance"], a: 1, topic: "Books of Entry"},
+               {q: "Discount received is:", options: ["Debited to P&L", "Credited to P&L", "Asset", "Liability"], a: 1, topic: "Discounts"},
+               {q: "Prepayments are treated as:", options: ["Current assets", "Current liabilities", "Fixed assets", "Expenses"], a: 0, topic: "Adjustments"},
+               {q: "Accruals are treated as:", options: ["Current assets", "Current liabilities", "Fixed assets", "Income"], a: 1, topic: "Adjustments"},
+               {q: "The prime cost consists of:", options: ["Direct materials + direct labour + direct expenses", "All factory costs", "Administrative costs", "Selling costs"], a: 0, topic: "Cost Accounting"}
+           ],
+           literature: [
+               {q: "A tragedy ends:", options: ["Happily", "Unhappily", "Comically", "Suspensefully"], a: 1, topic: "Drama"},
+               {q: "Time and place of literary work:", options: ["Plot", "Setting", "Theme", "Character"], a: 1, topic: "Setting"},
+               {q: "Metaphor comparison:", options: ["Uses 'like' or 'as'", "Does not use 'like' or 'as'", "Exaggerates", "Understates"], a: 1, topic: "Figures of Speech"},
+               {q: "The protagonist is:", options: ["Main character", "Villain", "Narrator", "Comic relief"], a: 0, topic: "Characterization"},
+               {q: "Poem of fourteen lines:", options: ["Ode", "Sonnet", "Elegy", "Ballad"], a: 1, topic: "Poetry"},
+               {q: "Dramatic irony:", options: ["Audience knows more", "Characters know more", "No conflict", "Happy ending"], a: 0, topic: "Literary Terms"},
+               {q: "Atmosphere in literary work:", options: ["Tone", "Mood", "Style", "Diction"], a: 1, topic: "Atmosphere"},
+               {q: "An epic is:", options: ["Short poem", "Long narrative poem", "Lyric poem", "Dramatic poem"], a: 1, topic: "Epic"},
+               {q: "A flat character:", options: ["Changes in story", "Remains the same", "Is main character", "Is narrator"], a: 1, topic: "Character Types"},
+               {q: "Climax of play:", options: ["Beginning", "Turning point", "Resolution", "Exposition"], a: 1, topic: "Plot Structure"},
+               {q: "A foil character:", options: ["Contrasts with another", "Similar to another", "Main character", "Narrator"], a: 0, topic: "Characterization"},
+               {q: "Synecdoche is:", options: ["Part for whole", "Whole for part", "Either A or B", "Exaggeration"], a: 2, topic: "Figures of Speech"},
+               {q: "The three unities in classical drama:", options: ["Action, time, place", "Character, plot, setting", "Comedy, tragedy, satire", "Prologue, epilogue, dialogue"], a: 0, topic: "Drama"},
+               {q: "An ode is:", options: ["Lyric poem", "Narrative poem", "Dramatic poem", "Didactic poem"], a: 0, topic: "Poetry"},
+               {q: "Stream of consciousness technique:", options: ["Chronological order", "Flashbacks", "Inner thoughts flow", "Dialogue only"], a: 2, topic: "Prose"},
+               {q: "A pun is:", options: ["Play on words", "Direct comparison", "Exaggeration", "Understatement"], a: 0, topic: "Figures of Speech"},
+               {q: "The chorus in Greek drama:", options: ["Main character", "Group commenting on action", "Villain", "Narrator"], a: 1, topic: "Drama"},
+               {q: "An allegory is:", options: ["Direct statement", "Story with hidden meaning", "Short poem", "Comedy"], a: 1, topic: "Literary Terms"},
+               {q: "The denouement is:", options: ["Beginning", "Middle", "Final resolution", "Conflict"], a: 2, topic: "Plot Structure"},
+               {q: "A ballad is:", options: ["Love poem", "Narrative folk poem", "Sonnets", "Epic"], a: 1, topic: "Poetry"}
+           ]
+       };
+
+       // Application State
+       let currentUser = null;
+       let currentExam = null;
+       let timer = null;
+       let timeLeft = 900;
+       let currentQuestion = 0;
+       let userAnswers = [];
+       let isReviewMode = false;
+
+       // User Management with localStorage
+       function getUsers() {
+           const users = localStorage.getItem('zvs_users');
+           return users ? JSON.parse(users) : [];
+       }
+
+       function saveUsers(users) {
+           localStorage.setItem('zvs_users', JSON.stringify(users));
+       }
+
+       function getCurrentUser() {
+           const user = localStorage.getItem('zvs_current_user');
+           return user ? JSON.parse(user) : null;
+       }
+
+       function saveCurrentUser(user) {
+           localStorage.setItem('zvs_current_user', JSON.stringify(user));
+       }
+
+       function getAccessCodes() {
+           const codes = localStorage.getItem('zvs_access_codes');
+           return codes ? JSON.parse(codes) : [];
+       }
+
+       function saveAccessCode(code, days) {
+           const codes = getAccessCodes();
+           codes.push({
+               code: code,
+               days: days,
+               used: false,
+               created: new Date().toISOString()
+           });
+           localStorage.setItem('zvs_access_codes', JSON.stringify(codes));
+       }
+
+       // Tab Switching
+       function switchTab(tab) {
+           const regBtn = document.getElementById('tab-reg');
+           const logBtn = document.getElementById('tab-log');
+           const regForm = document.getElementById('reg-form');
+           const logForm = document.getElementById('log-form');
+           
+           if (tab === 'register') {
+               regBtn.classList.add('bg-blue-600');
+               logBtn.classList.remove('bg-blue-600');
+               regForm.classList.remove('hidden');
+               logForm.classList.add('hidden');
+           } else {
+               logBtn.classList.add('bg-blue-600');
+               regBtn.classList.remove('bg-blue-600');
+               logForm.classList.remove('hidden');
+               regForm.classList.add('hidden');
+           }
+       }
+
+       // Registration
+       function register() {
+           const name = document.getElementById('r-name').value.trim();
+           const email = document.getElementById('r-email').value.trim();
+           const pass = document.getElementById('r-pass').value;
+           
+           if (!name || !email || !pass) {
+               alert('Please fill all fields');
+               return;
+           }
+           
+           if (!email.includes('@')) {
+               alert('Please enter a valid email');
+               return;
+           }
+           
+           const users = getUsers();
+           if (users.find(u => u.email === email)) {
+               alert('Email already registered');
+               return;
+           }
+           
+           const newUser = {
+               id: Date.now(),
+               name,
+               email,
+               password: pass,
+               type: 'free',
+               expiryDate: null,
+               examsTaken: 0,
+               totalScore: 0,
+               totalQuestions: 0,
+               registeredAt: new Date().toISOString()
+           };
+           
+           users.push(newUser);
+           saveUsers(users);
+           saveCurrentUser(newUser);
+           
+           alert('Registration successful!');
+           loadDashboard();
+       }
+
+       // Login
+       function login() {
+           const email = document.getElementById('l-email').value.trim();
+           const pass = document.getElementById('l-pass').value;
+           
+           const users = getUsers();
+           const user = users.find(u => u.email === email && u.password === pass);
+           
+           if (!user) {
+               alert('Invalid email or password');
+               return;
+           }
+           
+           if (user.type === 'paid' && user.expiryDate) {
+               if (new Date() > new Date(user.expiryDate)) {
+                   user.type = 'free';
+                   user.expiryDate = null;
+                   const idx = users.findIndex(u => u.id === user.id);
+                   users[idx] = user;
+                   saveUsers(users);
+               }
+           }
+           
+           saveCurrentUser(user);
+           loadDashboard();
+       }
+
+       // Logout
+       function logout() {
+           localStorage.removeItem('zvs_current_user');
+           currentUser = null;
+           showView('auth-view');
+           document.getElementById('user-info').classList.add('hidden');
+       }
+
+       // Load Dashboard
+       function loadDashboard() {
+           currentUser = getCurrentUser();
+           if (!currentUser) {
+               showView('auth-view');
+               return;
+           }
+           
+           document.getElementById('user-info').classList.remove('hidden');
+           document.getElementById('user-name').textContent = currentUser.name;
+           document.getElementById('d-name').textContent = currentUser.name;
+           
+           const badge = document.getElementById('access-badge');
+           const status = document.getElementById('access-status');
+           const upgradeBtn = document.getElementById('upgrade-btn');
+           
+           if (currentUser.type === 'paid') {
+               badge.textContent = 'FULL ACCESS';
+               badge.className = 'paid-badge';
+               status.textContent = 'Full Access: All 300 questions per subject';
+               upgradeBtn.classList.add('hidden');
+               document.getElementById('expiry-date').textContent = new Date(currentUser.expiryDate).toLocaleDateString();
+           } else {
+               badge.textContent = 'FREE';
+               badge.className = 'free-badge';
+               status.textContent = 'Free Mode: 10 random questions per subject';
+               upgradeBtn.classList.remove('hidden');
+               document.getElementById('expiry-date').textContent = 'N/A';
+           }
+           
+           document.getElementById('s-exams').textContent = currentUser.examsTaken || 0;
+           const avg = currentUser.totalQuestions > 0 
+               ? Math.round((currentUser.totalScore / currentUser.totalQuestions) * 100) 
+               : 0;
+           document.getElementById('s-avg').textContent = avg + '%';
+           document.getElementById('s-qs').textContent = currentUser.totalQuestions || 0;
+           
+           showView('dash-view');
+       }
+
+       // View Management
+       function showView(viewId) {
+           ['auth-view', 'dash-view', 'sub-view', 'exam-view', 'res-view', 'admin-view'].forEach(id => {
+               document.getElementById(id).classList.add('hidden');
+           });
+           document.getElementById(viewId).classList.remove('hidden');
+       }
+
+       function showDash() {
+           stopTimer();
+           loadDashboard();
+       }
+
+       function showSubjects() {
+           const grid = document.getElementById('sub-grid');
+           grid.innerHTML = '';
+           
+           const subjects = [
+               {id: 'english', name: 'English', icon: 'fa-book', color: 'blue'},
+               {id: 'mathematics', name: 'Mathematics', icon: 'fa-calculator', color: 'green'},
+               {id: 'physics', name: 'Physics', icon: 'fa-atom', color: 'purple'},
+               {id: 'chemistry', name: 'Chemistry', icon: 'fa-flask', color: 'red'},
+               {id: 'biology', name: 'Biology', icon: 'fa-dna', color: 'green'},
+               {id: 'economics', name: 'Economics', icon: 'fa-chart-line', color: 'yellow'},
+               {id: 'government', name: 'Government', icon: 'fa-landmark', color: 'indigo'},
+               {id: 'accounting', name: 'Accounting', icon: 'fa-file-invoice-dollar', color: 'pink'},
+               {id: 'literature', name: 'Literature', icon: 'fa-feather-alt', color: 'orange'}
+           ];
+           
+           subjects.forEach(sub => {
+               const card = document.createElement('div');
+               card.className = 'subject-card';
+               card.innerHTML = `
+                   <div class="text-${sub.color}-400 text-3xl mb-2"><i class="fas ${sub.icon}"></i></div>
+                   <h3 class="font-bold">${sub.name}</h3>
+                   <p class="text-xs text-gray-400 mt-1">${currentUser?.type === 'paid' ? '300 questions' : '10 questions'}</p>
+               `;
+               card.onclick = () => startExam(sub.id, sub.name);
+               grid.appendChild(card);
+           });
+           
+           const instruction = document.getElementById('sub-instruction');
+           if (currentUser?.type === 'paid') {
+               instruction.textContent = 'Full Access: 300 questions • Time: 3 hours';
+           } else {
+               instruction.textContent = 'Free Mode: 10 random questions • Time: 15 minutes';
+           }
+           
+           showView('sub-view');
+       }
+
+       // Payment Modal
+       function showPaymentModal() {
+           document.getElementById('payment-modal').classList.remove('hidden');
+       }
+
+       function closePaymentModal() {
+           document.getElementById('payment-modal').classList.add('hidden');
+       }
+
+       function startFreeMode() {
+           closePaymentModal();
+           showSubjects();
+       }
+
+       function verifyAccessCode() {
+           const code = document.getElementById('access-code').value.trim().toUpperCase();
+           const codes = getAccessCodes();
+           const codeObj = codes.find(c => c.code === code && !c.used);
+           
+           if (!codeObj) {
+               alert('Invalid or already used access code');
+               return;
+           }
+           
+           codeObj.used = true;
+           codeObj.usedBy = currentUser.id;
+           codeObj.usedAt = new Date().toISOString();
+           localStorage.setItem('zvs_access_codes', JSON.stringify(codes));
+           
+           const users = getUsers();
+           const userIdx = users.findIndex(u => u.id === currentUser.id);
+           const expiry = new Date();
+           expiry.setDate(expiry.getDate() + codeObj.days);
+           
+           users[userIdx].type = 'paid';
+           users[userIdx].expiryDate = expiry.toISOString();
+           users[userIdx].activatedAt = new Date().toISOString();
+           
+           saveUsers(users);
+           saveCurrentUser(users[userIdx]);
+           
+           alert(`Access granted! Valid until ${expiry.toLocaleDateString()}`);
+           closePaymentModal();
+           loadDashboard();
+       }
+
+       // Exam Functions
+       function startExam(subjectId, subjectName) {
+           const isPaid = currentUser?.type === 'paid';
+           const questionCount = isPaid ? 50 : 10; // Using 50 for demo instead of 300
+           const timeLimit = isPaid ? 10800 : 900;
+           
+           const allQuestions = questionDB
+           document.getElementById('q-total').textContent = selected.length;
+           document.getElementById('timer-box').textContent = formatTime(timeLeft);
+           document.getElementById('exam-info').textContent = isPaid ? 'Full Access Mode' : 'Free Mode - 10 Questions';
+           
+           renderQuestion();
+           renderNavGrid();
+           startTimer();
+           showView('exam-view');
+       }
+
+       function formatTime(seconds) {
+           const hrs = Math.floor(seconds / 3600);
+           const mins = Math.floor((seconds % 3600) / 60);
+           const secs = seconds % 60;
+           if (hrs > 0) {
+               return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+           }
+           return `${mins}:${secs.toString().padStart(2, '0')}`;
+       }
+
+       function startTimer() {
+           stopTimer();
+           timer = setInterval(() => {
+               timeLeft--;
+               document.getElementById('timer-box').textContent = formatTime(timeLeft);
+               
+               if (timeLeft <= 300) {
+                   document.getElementById('timer-box').style.borderColor = '#ef4444';
+                   document.getElementById('timer-box').classList.add('pulse');
+               }
+               
+               if (timeLeft <= 0) {
+                   stopTimer();
+                   submitExam();
+               }
+           }, 1000);
+       }
+
+       function stopTimer() {
+           if (timer) {
+               clearInterval(timer);
+               timer = null;
+           }
+       }
+
+       function renderQuestion() {
+           const q = currentExam.questions[currentQuestion];
+           document.getElementById('q-curr').textContent = currentQuestion + 1;
+           document.getElementById('q-topic').textContent = q.topic;
+           document.getElementById('q-type').textContent = currentExam.subjectName;
+           document.getElementById('q-text').textContent = q.q;
+           
+           const optionsDiv = document.getElementById('options');
+           optionsDiv.innerHTML = '';
+           
+           q.options.forEach((opt, idx) => {
+               const card = document.createElement('div');
+               card.className = 'option-card';
+               if (userAnswers[currentQuestion] === idx) {
+                   card.classList.add('selected');
+               }
+               card.innerHTML = `<strong>${String.fromCharCode(65 + idx)}.</strong> ${opt}`;
+               card.onclick = () => selectOption(idx);
+               optionsDiv.appendChild(card);
+           });
+           
+           document.getElementById('btn-prev').disabled = currentQuestion === 0;
+           document.getElementById('btn-next').textContent = 
+               currentQuestion === currentExam.questions.length - 1 ? 'Submit' : 'Next';
+           
+           updateProgress();
+           updateNavGrid();
+       }
+
+       function selectOption(idx) {
+           if (isReviewMode) return;
+           userAnswers[currentQuestion] = idx;
+           renderQuestion();
+       }
+
+       function nextQ() {
+           if (currentQuestion < currentExam.questions.length - 1) {
+               currentQuestion++;
+               renderQuestion();
+           } else {
+               if (confirm('Are you sure you want to submit your exam?')) {
+                   submitExam();
+               }
+           }
+       }
+
+       function prevQ() {
+           if (currentQuestion > 0) {
+               currentQuestion--;
+               renderQuestion();
+           }
+       }
+
+       function updateProgress() {
+           const pct = ((currentQuestion + 1) / currentExam.questions.length) * 100;
+           document.getElementById('progress').style.width = pct + '%';
+       }
+
+       function renderNavGrid() {
+           const grid = document.getElementById('nav-grid');
+           grid.innerHTML = '';
+           for (let i = 0; i < currentExam.questions.length; i++) {
+               const btn = document.createElement('button');
+               btn.className = 'w-8 h-8 rounded text-xs font-bold transition-all';
+               btn.textContent = i + 1;
+               btn.onclick = () => {
+                   currentQuestion = i;
+                   renderQuestion();
+               };
+               grid.appendChild(btn);
+           }
+           updateNavGrid();
+       }
+
+       function updateNavGrid() {
+           const grid = document.getElementById('nav-grid');
+           const buttons = grid.children;
+           for (let i = 0; i < buttons.length; i++) {
+               const btn = buttons[i];
+               if (i === currentQuestion) {
+                   btn.className = 'w-8 h-8 rounded text-xs font-bold bg-amber-400 text-blue-900';
+               } else if (userAnswers[i] !== null) {
+                   btn.className = 'w-8 h-8 rounded text-xs font-bold bg-blue-600 text-white';
+               } else {
+                   btn.className = 'w-8 h-8 rounded text-xs font-bold bg-gray-700 text-gray-400';
+               }
+           }
+       }
+
+       function submitExam() {
+           stopTimer();
+           
+           let correct = 0;
+           userAnswers.forEach((ans, idx) => {
+               if (ans === currentExam.questions[idx].a) correct++;
+           });
+           
+           const score = Math.round((correct / currentExam.questions.length) * 100);
+           const timeUsed = Math.floor((Date.now() - currentExam.startTime) / 60000);
+           
+           // Update user stats
+           const users = getUsers();
+           const userIdx = users.findIndex(u => u.id === currentUser.id);
+           users[userIdx].examsTaken = (users[userIdx].examsTaken || 0) + 1;
+           users[userIdx].totalScore = (users[userIdx].totalScore || 0) + correct;
+           users[userIdx].totalQuestions = (users[userIdx].totalQuestions || 0) + currentExam.questions.length;
+           saveUsers(users);
+           saveCurrentUser(users[userIdx]);
+           
+           // Show results
+           document.getElementById('res-sub').textContent = currentExam.subjectName;
+           document.getElementById('res-score').textContent = score;
+           document.getElementById('res-correct').textContent = `${correct}/${currentExam.questions.length}`;
+           document.getElementById('res-time').textContent = `${timeUsed}m`;
+           
+           showView('res-view');
+       }
+
+       function reviewExam() {
+           const reviewDiv = document.getElementById('review-sec');
+           reviewDiv.classList.remove('hidden');
+           reviewDiv.innerHTML = '<h3 class="font-bold mb-4">Review Answers</h3>';
+           
+           currentExam.questions.forEach((q, idx) => {
+               const userAns = userAnswers[idx];
+               const correct = q.a;
+               const isCorrect = userAns === correct;
+               
+               const item = document.createElement('div');
+               item.className = `review-item ${isCorrect ? 'review-correct' : 'review-wrong'}`;
+               item.innerHTML = `
+                   <div class="flex justify-between mb-2">
+                       <span class="font-bold">Question ${idx + 1}</span>
+                       <span class="${isCorrect ? 'text-green-400' : 'text-red-400'}">
+                           ${isCorrect ? '✓ Correct' : '✗ Wrong'}
+                       </span>
+                   </div>
+                   <p class="mb-2">${q.q}</p>
+                   <div class="text-sm space-y-1">
+                       <p class="${userAns === correct ? 'text-green-400' : 'text-red-400'}">
+                           Your answer: ${userAns !== null ? q.options[userAns] : 'Not answered'}
+                       </p>
+                       ${!isCorrect ? `<p class="text-green-400">Correct answer: ${q.options[correct]}</p>` : ''}
+                   </div>
+               `;
+               reviewDiv.appendChild(item);
+           });
+       }
+
+       // Admin Functions
+       function showAdminLogin() {
+           document.getElementById('admin-login').classList.remove('hidden');
+       }
+
+       function closeAdminLogin() {
+           document.getElementById('admin-login').classList.add('hidden');
+       }
+
+       function checkAdmin() {
+           const pass = document.getElementById('admin-pass').value;
+           if (pass === 'admin123') {
+               closeAdminLogin();
+               loadAdminPanel();
+           } else {
+               alert('Invalid password');
+           }
+       }
+
+       function loadAdminPanel() {
+           const users = getUsers();
+           const codes = getAccessCodes();
+           
+           document.getElementById('admin-users').textContent = users.length;
+           document.getElementById('admin-paid').textContent = users.filter(u => u.type === 'paid').length;
+           document.getElementById('admin-free').textContent = users.filter(u => u.type === 'free').length;
+           document.getElementById('admin-revenue').textContent = 
+               '₦' + (codes.filter(c => c.used).length * 2000).toLocaleString();
+           
+           const tbody = document.getElementById('admin-tbody');
+           tbody.innerHTML = '';
+           
+           users.forEach(u => {
+               const tr = document.createElement('tr');
+               tr.className = 'border-b border-gray-700';
+               tr.innerHTML = `
+                   <td class="p-2">${u.name}</td>
+                   <td class="p-2 text-gray-400">${u.email}</td>
+                   <td class="p-2">
+                       <span class="${u.type === 'paid' ? 'text-green-400' : 'text-yellow-400'}">
+                           ${u.type === 'paid' ? 'PAID' : 'FREE'}
+                       </span>
+                   </td>
+                   <td class="p-2 text-gray-400">
+                       ${u.expiryDate ? new Date(u.expiryDate).toLocaleDateString() : 'N/A'}
+                   </td>
+                   <td class="p-2">${u.examsTaken || 0}</td>
+                   <td class="p-2">
+                       ${u.totalQuestions > 0 
+                           ? Math.round((u.totalScore/u.totalQuestions)*100) + '%' 
+                           : '0%'}
+                   </td>
+               `;
+               tbody.appendChild(tr);
+           });
+           
+           showView('admin-view');
+       }
+
+       function closeAdmin() {
+           showView('dash-view');
+       }
+
+       function generateCode(days) {
+           const code = 'ZVS-' + Math.random().toString(36).substring(2, 6).toUpperCase() + 
+                       '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+           saveAccessCode(code, days);
+           document.getElementById('generated-code').textContent = code;
+       }
+
+       // Initialize
+       window.onload = function() {
+           const user = getCurrentUser();
+           if (user) {
+               loadDashboard();
+           } else {
+               showView('auth-view');
+           }
+       };
+   </script>
+</body>
+</html>
